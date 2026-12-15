@@ -1,0 +1,36 @@
+<main class="mx-auto flex min-h-screen max-w-4xl flex-col gap-6 px-4 py-6 text-white">
+  <nav>
+    <a
+      routerLink="/"
+      class="rounded-full bg-slate-800 px-4 py-2 text-sm font-semibold hover:bg-slate-700 focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-white"
+    >
+      ← Inicio
+    </a>
+  </nav>
+
+  <header class="flex flex-col gap-2">
+    <h1 class="text-3xl font-black">Créditos de las fotos</h1>
+    <p class="text-slate-300">
+      Todas las fotos provienen de Wikimedia Commons y se usan bajo sus licencias libres.
+      Cada enlace lleva a la página original con el detalle del autor y la licencia.
+    </p>
+  </header>
+
+  <ul class="flex flex-col divide-y divide-slate-800 rounded-xl bg-slate-800/60">
+    @for (f of filas; track f.pagina) {
+      <li class="flex flex-col gap-1 p-4 sm:flex-row sm:items-center sm:justify-between">
+        <span class="font-semibold">{{ f.auto }}</span>
+        <a
+          [href]="f.pagina"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-sm text-slate-300 underline hover:text-white"
+        >
+          {{ f.autor }} · {{ f.licencia }}
+        </a>
+      </li>
+    }
+  </ul>
+
+  <app-footer />
+</main>

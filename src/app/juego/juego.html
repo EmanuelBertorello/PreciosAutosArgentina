@@ -1,0 +1,132 @@
+<main class="mx-auto flex min-h-screen max-w-5xl flex-col gap-4 px-3 pt-4 text-white sm:gap-6 sm:px-4 sm:pt-6">
+  <nav class="flex items-center justify-between">
+    <a
+      routerLink="/"
+      class="rounded-full bg-slate-800 px-4 py-2 text-sm font-semibold hover:bg-slate-700 focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-white"
+    >
+      ← Inicio
+    </a>
+    <p class="text-sm uppercase tracking-widest text-slate-300">{{ titulo() }}</p>
+  </nav>
+
+  <div class="sticky top-0 z-10 -mx-3 flex items-center justify-between gap-3 bg-slate-900/95 px-3 py-2 backdrop-blur sm:mx-0 sm:rounded-xl sm:px-4" aria-label="Puntajes">
+    <h1 class="text-lg font-black uppercase italic leading-tight sm:text-2xl">
+      ¿Cuál <span class="text-amber-300">vale más?</span>
+    </h1>
+    <div class="flex gap-2 text-center">
+      <p class="min-w-16 rounded-lg bg-slate-800 px-3 py-1">
+        <span class="block text-[11px] uppercase text-slate-300">Puntaje</span>
+        <span class="block text-2xl font-black leading-none" aria-live="polite">{{ juego.puntaje() }}</span>
+      </p>
+      <p class="min-w-16 rounded-lg bg-slate-800 px-3 py-1">
+        <span class="block text-[11px] uppercase text-slate-300">Récord</span>
+        <span class="block text-2xl font-black leading-none text-amber-300">{{ juego.record() }}</span>
+      </p>
+    </div>
+  </div>
+
+  <section class="grid grid-cols-1 gap-4 md:grid-cols-2" aria-label="Elegí un auto">
+    @for (lado of lados; track lado) {
+      @let a = auto(lado);
+      @let c = credito(a.id);
+      <div class="flex flex-col gap-1">
+        <button
+          type="button"
+          [class]="claseTarjeta(lado)"
+          [disabled]="juego.revelado()"
+          [attr.aria-label]="'Elegir ' + a.marca + ' ' + a.modelo + ' ' + a.anio"
+          (click)="elegir(lado)"
+        >
+          <span
+            class="relative block aspect-[2/1] w-full overflow-hidden sm:aspect-[16/10]"
+            [style.background-color]="a.color"
+          >
+            @if (c) {
+              <img [ngSrc]="'autos/' + a.id + '.jpg'" fill [alt]="a.marca + ' ' + a.modelo" class="object-cover" />
+            } @else {
+              <span class="flex h-full items-center justify-center text-7xl font-black text-white/95" aria-hidden="true">
+                {{ a.marca.charAt(0) }}
+              </span>
+            }
+          </span>
+
+          <span class="flex flex-col gap-2 p-3 sm:gap-3 sm:p-4">
+            <span class="flex flex-col">
+              <span class="text-sm uppercase tracking-wide text-slate-300">{{ a.marca }}</span>
+              <span class="text-xl font-bold sm:text-2xl">{{ a.modelo }}</span>
+            </span>
+
+            <span class="grid grid-cols-2 gap-x-4 gap-y-1 text-xs sm:gap-y-2 sm:text-sm">
+              <span class="flex flex-col"><span class="text-slate-400">Año</span><span class="font-semibold">{{ a.anio }}</span></span>
+              <span class="flex flex-col"><span class="text-slate-400">Combustible</span><span class="font-semibold">{{ a.combustible }}</span></span>
+              <span class="flex flex-col"><span class="text-slate-400">Motor</span><span class="font-semibold">{{ a.motor }}</span></span>
+              <span class="flex flex-col"><span class="text-slate-400">Potencia</span><span class="font-semibold">{{ a.potenciaCv }} cv</span></span>
+              <span class="col-span-2 flex flex-col"><span class="text-slate-400">Transmisión</span><span class="font-semibold">{{ a.transmision }}</span></span>
+            </span>
+
+            @if (juego.revelado()) {
+              <span
+                class="text-2xl font-black sm:text-3xl"
+                [class.text-emerald-300]="lado === juego.ganador()"
+                [class.text-slate-300]="lado !== juego.ganador()"
+              >
+                {{ precio(a.precioUsd) }}
+              </span>
+            } @else {
+              <span class="text-2xl font-black text-slate-500 sm:text-3xl" aria-hidden="true">US$ ???</span>
+            }
+          </span>
+        </button>
+        @if (c) {
+          <p class="truncate px-1 text-xs text-slate-400">
+            Foto:
+            <a [href]="c.pagina" target="_blank" rel="noopener noreferrer" class="underline hover:text-white">
+              {{ c.autor }} · {{ c.licencia }}
+            </a>
+          </p>
+        }
+      </div>
+    }
+  </section>
+
+  <section class="sticky bottom-0 z-10 -mx-3 flex flex-col items-center justify-center gap-2 bg-slate-900/95 px-3 py-3 text-center backdrop-blur empty:py-0 sm:mx-0 sm:rounded-xl" aria-live="polite">
+    @switch (juego.fase()) {
+      @case ('acierto') {
+        <p class="text-2xl font-bold text-emerald-300">¡Correcto! +1 punto</p>
+        <button
+          type="button"
+          class="rounded-full bg-emerald-400 px-8 py-3 text-lg font-bold text-slate-900 hover:bg-emerald-300 focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-white"
+          (click)="juego.siguiente()"
+        >
+          Siguiente
+        </button>
+      }
+      @case ('error') {
+        <p class="text-2xl font-bold text-rose-300">¡Fallaste! Terminó la partida</p>
+        <p class="text-slate-200">
+          Hiciste {{ juego.puntaje() }} {{ juego.puntaje() === 1 ? 'punto' : 'puntos' }}.
+          @if (juego.nuevoRecord()) {
+            <strong class="text-amber-300">¡Nuevo récord!</strong>
+          }
+        </p>
+        <div class="flex gap-3">
+          <button
+            type="button"
+            class="rounded-full bg-white px-8 py-3 text-lg font-bold text-slate-900 hover:bg-slate-200 focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-white"
+            (click)="juego.reiniciar()"
+          >
+            Jugar de nuevo
+          </button>
+          <a
+            routerLink="/"
+            class="rounded-full bg-slate-700 px-8 py-3 text-lg font-bold hover:bg-slate-600 focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-white"
+          >
+            Cambiar categoría
+          </a>
+        </div>
+      }
+    }
+  </section>
+
+  <app-footer />
+</main>

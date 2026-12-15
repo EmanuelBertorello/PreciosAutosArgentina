@@ -1,0 +1,77 @@
+<main class="mx-auto flex min-h-screen max-w-5xl flex-col gap-8 px-4 py-8 text-white sm:gap-10 sm:py-12">
+  <header class="flex flex-col items-center gap-3 text-center">
+    <p class="text-xs font-bold uppercase tracking-[0.3em] text-amber-300 sm:text-sm">
+      Precios Autos Argentina
+    </p>
+    <h1 class="text-4xl font-black uppercase italic leading-none tracking-tight sm:text-6xl lg:text-7xl">
+      ¿Cuál <span class="text-amber-300">vale más?</span>
+    </h1>
+    <div class="h-1 w-24 rounded-full bg-gradient-to-r from-amber-300 to-rose-500" aria-hidden="true"></div>
+    <p class="max-w-xl text-base text-slate-300 sm:text-lg">
+      Dos autos, su ficha técnica y una sola pregunta: ¿cuál cuesta más?
+      Acertá y sumás puntos. Fallá una vez y se termina la partida.
+    </p>
+    <p class="text-sm text-slate-400">por Emanuel Bertorello</p>
+  </header>
+
+  <section aria-labelledby="titulo-categorias" class="flex flex-col gap-4">
+    <h2 id="titulo-categorias" class="text-xl font-bold sm:text-2xl">Elegí una categoría</h2>
+
+    <ul class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      @for (c of categorias; track c.id) {
+        <li>
+          <a
+            [routerLink]="['/jugar', c.id]"
+            class="group flex h-full flex-col overflow-hidden rounded-2xl border-2 border-slate-700 bg-slate-800 transition hover:-translate-y-1 hover:border-white focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-white"
+          >
+            <span class="relative block aspect-[16/9] overflow-hidden" [style.background-color]="c.color">
+              <img
+                [ngSrc]="'autos/' + c.portada + '.jpg'"
+                fill
+                alt=""
+                class="object-cover transition duration-500 group-hover:scale-105"
+              />
+              <span
+                class="absolute inset-x-0 bottom-0 h-1.5"
+                [style.background-color]="c.color"
+                aria-hidden="true"
+              ></span>
+            </span>
+            <span class="flex flex-1 flex-col gap-1 p-4">
+              <span class="text-xl font-bold">{{ c.nombre }}</span>
+              <span class="text-sm text-slate-300">{{ c.descripcion }}</span>
+              <span class="mt-auto flex justify-between pt-3 text-sm text-slate-300">
+                <span>{{ c.cantidad }} modelos</span>
+                <span>Récord: <strong class="text-amber-300">{{ record(c.id) }}</strong></span>
+              </span>
+            </span>
+          </a>
+        </li>
+      }
+      <li>
+        <a
+          [routerLink]="['/jugar', 'todos']"
+          class="group flex h-full flex-col overflow-hidden rounded-2xl border-2 border-amber-300 bg-slate-800 transition hover:-translate-y-1 hover:bg-slate-700 focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-white"
+        >
+          <span class="grid aspect-[16/9] grid-cols-2 grid-rows-2" aria-hidden="true">
+            @for (id of portadasTodos; track id) {
+              <span class="relative block overflow-hidden">
+                <img [ngSrc]="'autos/' + id + '.jpg'" fill alt="" class="object-cover" />
+              </span>
+            }
+          </span>
+          <span class="flex flex-1 flex-col gap-1 p-4">
+            <span class="text-xl font-bold">Todos mezclados</span>
+            <span class="text-sm text-slate-300">Cualquier auto contra cualquier otro. Modo difícil.</span>
+            <span class="mt-auto flex justify-between pt-3 text-sm text-slate-300">
+              <span>{{ totalAutos }} modelos</span>
+              <span>Récord: <strong class="text-amber-300">{{ record('todos') }}</strong></span>
+            </span>
+          </span>
+        </a>
+      </li>
+    </ul>
+  </section>
+
+  <app-footer />
+</main>
